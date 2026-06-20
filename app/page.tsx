@@ -1,65 +1,79 @@
-import Image from "next/image";
+'use client';
+
+import { useState } from 'react';
+import { HeroSection, FeaturesSection, DestinationsSection, CTASection } from '@/components/home';
+import { SearchForm, SearchResults } from '@/components/search';
+import { BookingModal } from '@/components/booking';
+import type { SearchResult } from '@/types';
 
 export default function Home() {
+  const [results, setResults] = useState<SearchResult[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [hasSearched, setHasSearched] = useState(false);
+  const [selectedTransfer, setSelectedTransfer] = useState<SearchResult | null>(null);
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
+
+  const handleResults = (data: SearchResult[]) => {
+    setResults(data);
+    setHasSearched(true);
+  };
+
+  const handleBook = (result: SearchResult) => {
+    setSelectedTransfer(result);
+    setIsBookingOpen(true);
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <HeroSection />
+
+      <section id="search-section" className="relative z-10 -mt-8 pb-8">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SearchForm
+            onResults={handleResults}
+            onLoading={setLoading}
+            onError={setError}
+          />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+      </section>
+
+      <section className="py-8 md:py-12">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          {(hasSearched || loading || error) && (
+            <SearchResults
+              results={results}
+              loading={loading}
+              error={error}
+              hasSearched={hasSearched}
+              onBook={handleBook}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          )}
+          {!hasSearched && !loading && (
+            <div className="text-center py-12">
+              <p className="text-slate-600 text-lg">
+                Search for airport transfers above
+              </p>
+              <p className="text-slate-500 text-sm mt-1">
+                Enter your route or just click Search to see all available options
+              </p>
+            </div>
+          )}
         </div>
-      </main>
-    </div>
+      </section>
+
+      <FeaturesSection />
+      <DestinationsSection />
+      <CTASection />
+
+      <BookingModal
+        isOpen={isBookingOpen}
+        onClose={() => {
+          setIsBookingOpen(false);
+          setSelectedTransfer(null);
+        }}
+        transfer={selectedTransfer}
+      />
+    </>
   );
 }
